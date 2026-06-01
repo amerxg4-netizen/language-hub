@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PolyGlot Quiz Hub</title>
+    <!-- Web Manifest for PWA Support -->
+    <link rel="manifest" href="manifest.json">
+    <!-- Theme Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Confetti Library via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+    <!-- App Logic Script -->
+    <script src="app.js" defer></script>
+</head>
+<body>
+
+    <!-- PERSISTENT CONTROLLER BLOCK -->
+    <div class="theme-controller">
+        <button id="mute-toggle" class="mute-btn" onclick="toggleMute()">🔊</button>
+        <select id="theme-select" onchange="setTheme(this.value)">
+            <option value="light">☀️ Light</option>
+            <option value="dark">🌙 Dark</option>
+            <option value="neon-blue">🔷 Neon Blue</option>
+            <option value="neon-green">🟢 Neon Green</option>
+            <option value="neon-pink">💖 Neon Pink</option>
+            <option value="sepia">📜 Sepia</option>
+            <option value="pastel">🌸 Pastel</option>
+        </select>
+    </div>
+
+    <!-- VIEW 0: LANGUAGE HUB -->
+    <div id="hub-view" class="container">
+        <div class="header-with-streak">
+            <h1 class="hub-title">Select Language</h1>
+            <div class="streak-badge streak-display"></div>
+        </div>
+        <div class="hub-grid">
+            <div class="lang-card" onclick="selectLanguage('japanese')"> <span class="lang-flag">🇯🇵</span> <div class="lang-name">Japanese</div> </div>
+            <div class="lang-card" onclick="selectLanguage('italian')"> <span class="lang-flag">🇮🇹</span> <div class="lang-name">Italian</div> </div>
+            <div class="lang-card" onclick="selectLanguage('spanish')"> <span class="lang-flag">🇪🇸</span> <div class="lang-name">Spanish</div> </div>
+            <div class="lang-card" onclick="selectLanguage('german')"> <span class="lang-flag">🇩🇪</span> <div class="lang-name">German</div> </div>
+            <div class="lang-card" onclick="selectLanguage('french')"> <span class="lang-flag">🇫🇷</span> <div class="lang-name">French</div> </div>
+            <div class="lang-card" onclick="selectLanguage('russian')"> <span class="lang-flag">🇷🇺</span> <div class="lang-name">Russian</div> </div>
+            <div class="lang-card" onclick="selectLanguage('chinese')"> <span class="lang-flag">🇨🇳</span> <div class="lang-name">Chinese</div> </div>
+            <div class="lang-card" onclick="selectLanguage('kanji')"> <span class="lang-flag">🇯🇵</span> <div class="lang-name">Kanji</div> </div>
+            <div class="lang-card" onclick="selectLanguage('persian')"> <span class="lang-flag">🇮🇷</span> <div class="lang-name">Persian</div> </div>
+        </div>
+    </div>
+
+    <!-- VIEW 0.5: SECTION SELECTION -->
+    <div id="sections-view" class="container hidden">
+        <header>
+            <div class="back-link" onclick="goBackToHub()">← Languages</div>
+            <h1 id="sections-title">Sections</h1>
+            <div class="streak-badge streak-display"></div>
+        </header>
+        <div class="hub-grid sections-grid">
+            <div class="lang-card" onclick="selectSection('vocabulary')">
+                <span class="lang-flag">📖</span>
+                <div class="lang-name">Vocabulary</div>
+            </div>
+            <div class="lang-card" onclick="selectSection('simple_sentences')">
+                <span class="lang-flag">✍️</span>
+                <div class="lang-name">Simple Sentences</div>
+            </div>
+            <div class="lang-card" onclick="selectSection('negative_sentences')">
+                <span class="lang-flag">🚫</span>
+                <div class="lang-name">Negative Sentences</div>
+            </div>
+            <div class="lang-card" onclick="selectSection('wh_questions')">
+                <span class="lang-flag">❓</span>
+                <div class="lang-name">WH Questions</div>
+            </div>
+        </div>
+        <div id="sections-loading-msg" class="status-msg">Preloading data...</div>
+    </div>
+
+    <!-- VIEW 1: SELECTION -->
+    <div id="selection-view" class="container hidden">
+        <header>
+            <div class="back-link" onclick="goBackToSections()">← Sections</div>
+            <h1 id="app-title">Quiz</h1>
+            <button class="nav-btn" onclick="openDictionary()">📖 Dictionary</button>
+        </header>
+
+        <div class="mode-container">
+            <label>
+                <input type="radio" name="quizMode" value="normal" checked onchange="updateMode(this)">
+                <span class="mode-label" id="label-normal">Lang → Eng</span>
+            </label>
+            <label>
+                <input type="radio" name="quizMode" value="reverse" onchange="updateMode(this)">
+                <span class="mode-label" id="label-reverse">Eng → Lang</span>
+            </label>
+        </div>
+
+        <div id="loading-msg" class="status-msg">Loading data...</div>
+        <div id="content-area" class="hidden">
+            <div id="deck-wrapper"></div>
+        </div>
+    </div>
+
+    <!-- VIEW 2: DICTIONARY -->
+    <div id="dictionary-view" class="container hidden">
+        <header>
+            <h1>Dictionary</h1>
+            <button class="nav-btn" onclick="closeView('dictionary')">✕ Close</button>
+        </header>
+        <input type="text" id="dict-search" placeholder="Search..." onkeyup="filterDictionary()">
+        <div id="dict-list"></div>
+    </div>
+
+    <!-- VIEW 3: STUDY VIEW -->
+    <div id="study-view" class="container hidden">
+        <header>
+            <h1 id="study-title">Study Deck</h1>
+            <button class="nav-btn" onclick="closeView('study')">✕ Back</button>
+        </header>
+        <div class="switch-container">
+            <label class="switch">
+                <input type="checkbox" id="study-native-toggle" checked onchange="toggleStudyNative()">
+                <span class="slider"></span>
+            </label>
+            <span class="switch-label">Show Native Script</span>
+        </div>
+        <p class="instruction-text">Click a card to hear audio and flip</p>
+        <div id="study-grid" class="study-grid"></div>
+    </div>
+
+    <!-- VIEW 4: QUIZ VIEW -->
+    <div id="quiz-view" class="quiz-wrapper hidden">
+        <div class="progress-bar-container">
+            <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        
+        <div class="quiz-top-options">
+            <div class="switch-container">
+                <label class="switch">
+                    <input type="checkbox" id="quiz-native-toggle" onchange="toggleQuizNative()">
+                    <span class="slider"></span>
+                </label>
+                <span class="switch-label">Show Native</span>
+            </div>
+        </div>
+
+        <button class="quit-btn" onclick="quitQuiz()">✕ Quit</button>
+        <div id="question-text" class="question-big">...</div>
+        <div id="quiz-native-text" class="question-native hidden-native">...</div>
+        <div id="hint-text" class="hint-text">...</div>
+        
+        <!-- On-Screen Character Accents Bar -->
+        <div id="accent-helper-container" class="accent-helper-container hidden"></div>
+        
+        <input type="text" id="answer-input" autocomplete="off" placeholder="Answer">
+    </div>
+
+    <!-- VIEW 5: RESULTS -->
+    <div id="result-view" class="quiz-wrapper hidden">
+        <div class="results-container">
+            <h1 class="complete-title">Complete!</h1>
+            
+            <!-- SVG Morphic Circular Score Indicator -->
+            <div class="progress-ring-container">
+                <svg class="progress-ring" width="160" height="160">
+                    <circle class="progress-ring__circle-bg" stroke="var(--border-color)" stroke-width="12" fill="transparent" r="68" cx="80" cy="80"/>
+                    <circle class="progress-ring__circle" stroke="var(--success)" stroke-width="12" fill="transparent" r="68" cx="80" cy="80"/>
+                </svg>
+                <div id="final-percentage" class="progress-ring-text">0%</div>
+            </div>
+
+            <h2 id="final-score">Score: 0/0</h2>
+            <div id="mistakes-section" class="hidden">
+                <h3 class="mistakes-title">Review Mistakes</h3>
+                <div id="mistakes-list"></div>
+            </div>
+            <br>
+            <button class="start-btn" onclick="quitQuiz()">Back to Home</button>
+        </div>
+    </div>
+
+    <!-- PERSISTENT FOOTER BAR -->
+    <div id="footer-bar" class="start-footer hidden">
+        <button id="start-btn" class="start-btn" onclick="startQuiz()" disabled>Select a Deck</button>
+        <div id="voice-debug" class="voice-debugger">Loading Voices...</div>
+        <div class="voice-selector"> 
+            <select id="voice-select">
+                <option value="-1">Auto-select voice</option>
+            </select>
+        </div>
+    </div>
+
+</body>
+</html>

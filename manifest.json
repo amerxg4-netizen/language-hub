@@ -1,0 +1,15 @@
+{
+  "name": "PolyGlot Quiz Hub",
+  "short_name": "PolyGlot",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0f4f3",
+  "theme_color": "#0984e3",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3898/3898082.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
